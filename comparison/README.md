@@ -13,5 +13,7 @@ Messung von A-001 und A-003 in PostgreSQL und Neo4j mit erzeugten Datensätzen (
 | `results/environment.json` | Versionen und Messparameter |
 | `results/benchmark-summary.md` | Medianwerte pro Szenario |
 | `results/*.png` | Diagramme K3 und Faktor |
+| `results/explain-chain-80.txt` | Ausführungsplan von `A-001-count` in PostgreSQL, Kette Tiefe 80, mit Standardeinstellungen und mit erzwungenem Indexzugriff |
+| `results/profile-completed.md` | db hits und Zeit von A-002 und A-003 mit und ohne Kante `COMPLETED` (`python -m src.profile_completed`) |
 
 Messung mit `.\start.ps1 -Aktion Messen`, K4 mit `.venv\Scripts\python -m src.k4`.

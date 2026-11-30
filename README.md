@@ -20,6 +20,12 @@ Voraussetzungen sind Docker Desktop und Python ab 3.10. Im Projektordner:
 .\start.ps1
 ```
 
+Blockiert Windows das Skript (Ausführungsrichtlinie, etwa nach dem Entpacken eines ZIP), hilft dieser Aufruf:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
 Der Start baut beide Datenbanken auf, legt `.venv` an, exportiert `data/seed.json`, lädt Neo4j, führt `tests.sql` und `pytest` aus und zeigt A-001 bis A-005 in beiden Datenbanken.
 
 | Aktion | Wirkung |
@@ -32,6 +38,23 @@ Der Start baut beide Datenbanken auf, legt `.venv` an, exportiert `data/seed.jso
 | `.\start.ps1 -Aktion Stop` | Container stoppen, Daten bleiben erhalten |
 
 Neo4j Browser: <http://localhost:7474> mit `neo4j` / `ddi_lokal_demo`. PostgreSQL ist für DBeaver oder pgAdmin unter `localhost:55432` erreichbar (`ddi` / `ddi_lokal_demo`).
+
+## **Ohne `start.ps1`**
+
+Auf macOS oder Linux dieselben Schritte von Hand, mit Docker und Python ab 3.10:
+
+```bash
+docker compose up -d --wait
+docker compose exec -T db psql -X -q -U ddi -d lernpfad -v ON_ERROR_STOP=1 -f /work/le2-sql/schema.sql
+docker compose exec -T db psql -X -q -U ddi -d lernpfad -v ON_ERROR_STOP=1 -f /work/le2-sql/seed.sql
+docker compose exec -T db psql -X -q -U ddi -d lernpfad -c "CREATE DATABASE benchmark"
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m src.export
+.venv/bin/python -m src.load data/seed.json neo4j
+docker compose exec -T db psql -X -q -U ddi -d lernpfad -v ON_ERROR_STOP=1 -f /work/le2-sql/tests.sql
+.venv/bin/python -m pytest -q
+.venv/bin/python -m src.queries
+```
 
 ## **Auswertung**
 

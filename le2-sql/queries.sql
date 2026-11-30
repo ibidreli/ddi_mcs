@@ -43,7 +43,8 @@ SELECT * FROM lernpfad.eligible_courses(1) ORDER BY course_id;
 
 -- -----------------------------------------------------------------------------
 -- Ausfuehrungsplan
--- Zeigt Indexnutzung und Rekursion; ersetzt keine Messung.
+-- Zeigt die Rekursion; der kleine Beispielbestand wird sequenziell gelesen.
+-- Plan auf Messdaten: comparison/results/explain-chain-80.txt
 -- -----------------------------------------------------------------------------
 \echo 'Ausfuehrungsplan von A-001'
 EXPLAIN (ANALYZE, BUFFERS, COSTS OFF)

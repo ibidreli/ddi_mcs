@@ -2,6 +2,7 @@
 Zweck: Import aus der Exportdatei data/seed.json in eine leere PostgreSQL-Datenbank.
 LE2 (Import und Export). Vergleicht alle acht Tabellen mit dem Bestand in lernpfad.
 """
+import psycopg
 import pytest
 
 from src import config, dataset
@@ -28,5 +29,5 @@ def test_import_rejects_invalid_data():
     # Die Constraints gelten auch beim Import: ein Vorkurs ohne Kurs bricht ab
     data = dataset.read_json(config.SEED_JSON)
     data["prerequisites"].append({"course_id": "ML", "required_course_id": "FEHLT"})
-    with pytest.raises(Exception):
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
         load_postgres(data, dbname=config.PG_DB_BENCHMARK)

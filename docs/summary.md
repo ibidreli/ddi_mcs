@@ -9,9 +9,9 @@ Ein Weiterbildungsanbieter will Studierenden zeigen, welche Kurse sie als Nächs
 | ID | Frage | Beispiel |
 |---|---|---|
 | A-001 | Welche Kurse müssen über alle Stufen abgeschlossen sein, um Kurs X belegen zu können? | ML: ALGEBRA, ANALYSIS, BASICS, EDA, PYTHON, SQL |
-| A-002 | Welche Kurse darf eine Person laut ihren Abschlüssen als Nächstes belegen? | Student A: ALGEBRA, DB_MODELING, PYTHON |
-| A-003 | Welche Kurse fehlen einer Person noch für Kurs X? | Student A, ML: ALGEBRA, ANALYSIS, EDA, PYTHON |
-| A-004 | Wo und bei wem kann eine Person Kurs X im Semester Y besuchen? | Student A, PYTHON, Frühlingssemester 2027: Brugg-Windisch bei T. Brunner |
+| A-002 | Welche Kurse darf ein Studi laut seinen Abschlüssen als Nächstes belegen? | Student A: ALGEBRA, DB_MODELING, PYTHON |
+| A-003 | Welche Kurse fehlen einem Studi noch für Kurs X? | Student A, ML: ALGEBRA, ANALYSIS, EDA, PYTHON |
+| A-004 | Wo und bei wem kann ein Studi Kurs X im Semester Y besuchen? | Student A, PYTHON, Frühlingssemester 2027: Brugg-Windisch bei T. Brunner |
 | A-005 | Welche Kurse unterrichtet eine Lehrperson im Semester Y? | M. Frei, Frühlingssemester 2027: DB_MODELING und NOSQL in Brugg-Windisch, DB_MODELING und SQL in Olten |
 
 | Kurs | Titel | Stunden | Voraussetzungen |
@@ -27,7 +27,7 @@ Ein Weiterbildungsanbieter will Studierenden zeigen, welche Kurse sie als Nächs
 | `VISUALISATION` | Datenvisualisierung | 6 | EDA |
 | `ML` | Machine Learning | 10 | EDA, PYTHON, ALGEBRA, ANALYSIS |
 
-| Person | Studienform | Abgeschlossen |
+| Studi | Studienform | Abgeschlossen |
 |---|---|---|
 | Student A | Vollzeit | BASICS, SQL |
 | Student B | Teilzeit | BASICS, PYTHON, ALGEBRA |
@@ -36,7 +36,7 @@ Ein Weiterbildungsanbieter will Studierenden zeigen, welche Kurse sie als Nächs
 **Regeln**
 - **UND-Bedingung:** Alle Voraussetzungen eines Kurses gelten gemeinsam
 - **Azyklisch:** Kein Kurs setzt sich direkt oder über mehrere Stufen selbst voraus
-- **Abschluss:** Ein Kurs ist abgeschlossen oder nicht besucht, höchstens ein Abschluss pro Person und Kurs
+- **Abschluss:** Ein Kurs ist abgeschlossen oder nicht besucht, höchstens ein Abschluss pro Studi und Kurs
 - **Belegen:** erlaubt, wenn der Kurs nicht abgeschlossen ist und alle Voraussetzungen über alle Stufen abgeschlossen sind
 - **Keine Doppelzählung:** Ein Vorkurs zählt einmal, auch über mehrere Wege
 
@@ -45,7 +45,7 @@ Ein Weiterbildungsanbieter will Studierenden zeigen, welche Kurse sie als Nächs
 ![Konzeptionelles Modell](../le2-sql/model/conceptual.png)
 
 - **Konzeptionell:** 6 Entitäten in Chen-Notation. Ein Kurs wird mehrmals durchgeführt, jede Durchführung gehört zu einem Semester, einem Standort und einer Lehrperson
-- **Beziehungen:** Personen schliessen Durchführungen ab (N:N mit Abschlussdatum), Kurse setzen Kurse voraus (N:N-Selbstbeziehung)
+- **Beziehungen:** Studis schliessen Durchführungen ab (N:N mit Abschlussdatum), Kurse setzen Kurse voraus (N:N-Selbstbeziehung)
 
 ![Relationales Modell](../le2-sql/model/relational.png)
 
@@ -55,4 +55,4 @@ Ein Weiterbildungsanbieter will Studierenden zeigen, welche Kurse sie als Nächs
 ![Graphmodell](../le3-nosql/model/graph.png)
 
 - **Neo4j:** 6 Knotentypen, Fremdschlüssel und Zuordnungstabellen werden zu Kanten
-- **`COMPLETED`:** abgeleitete Kante von der Person zum abgeschlossenen Kurs, damit A-002 bis A-004 nicht über die Durchführung gehen müssen
+- **`COMPLETED`:** abgeleitete Kante vom Studi zum abgeschlossenen Kurs, damit A-002 bis A-004 nicht über die Durchführung gehen müssen

@@ -7,59 +7,57 @@ from pathlib import Path
 
 from src import config, dataset
 from src.db import neo4j_driver, pg_connect, read_cypher_blocks
+from src.validation import COLUMNS, validate
 
 # Spalten in der Reihenfolge der Tabellen in schema.sql
-PG_COLUMNS = {
-    "semesters": ("semester", ("semester_id", "name", "starts_on", "ends_on")),
-    "locations": ("location", ("location_id", "name")),
-    "lecturers": ("lecturer", ("lecturer_id", "display_name")),
-    "courses": ("course", ("course_id", "title", "hours")),
-    "learners": ("learner", ("learner_id", "display_name", "study_mode")),
-    "prerequisites": ("prerequisite", ("course_id", "required_course_id")),
-    "course_runs": ("course_run", ("run_id", "course_id", "semester_id", "location_id",
-                                   "lecturer_id", "study_mode")),
-    "completions": ("completion", ("learner_id", "course_id", "run_id", "completed_on")),
-}
+PG_COLUMNS = {key: (table, COLUMNS[key]) for key, table in (
+    ("semesters", "semester"), ("locations", "location"), ("lecturers", "lecturer"),
+    ("courses", "course"), ("learners", "learner"), ("prerequisites", "prerequisite"),
+    ("course_runs", "course_run"), ("completions", "completion"),
+)}
 
 
 #-----------------------------------------------------------------------------
 # PostgreSQL
-# Schema neu aufbauen und alle Tabellen mit COPY laden. Die Constraints pruefen
-# jede Zeile, ein Fehler bricht den Import vollstaendig ab.
+# Schema und Daten gemeinsam ersetzen. Auch DDL wird bei einem Fehler zurueckgerollt.
 #-----------------------------------------------------------------------------
 def load_postgres(data: dict, dbname: str = config.PG_DB_BENCHMARK) -> None:
+    validate(data)
     with pg_connect(dbname) as conn:
-        conn.execute(config.SCHEMA_SQL.read_text(encoding="utf-8"))
         with conn.transaction():
+            conn.execute(config.SCHEMA_SQL.read_text(encoding="utf-8"))
             for key in dataset.TABLES:
                 table, columns = PG_COLUMNS[key]
                 sql = f"COPY lernpfad.{table} ({', '.join(columns)}) FROM STDIN"
                 with conn.cursor().copy(sql) as copy:
                     for row in data[key]:
                         copy.write_row([row[c] for c in columns])
-        conn.execute("ANALYZE")
+            conn.execute("ANALYZE")
 
 
 #-----------------------------------------------------------------------------
 # Neo4j
-# Bestand leeren, Eindeutigkeit festlegen, Bloecke aus import.cypher ausfuehren.
+# Constraints zuerst anlegen, danach Bestand in einer Datentransaktion ersetzen.
 #-----------------------------------------------------------------------------
 def load_neo4j(data: dict, driver=None) -> None:
+    validate(data)
     own = driver is None
     driver = driver or neo4j_driver()
     schema = read_cypher_blocks(config.SCHEMA_CYPHER)
     blocks = read_cypher_blocks(config.IMPORT_CYPHER)
     try:
         with driver.session() as session:
-            session.run(blocks["clear"]).consume()
             for statement in schema.values():
                 session.run(statement).consume()
             session.run("CALL db.awaitIndexes(300)").consume()
-            for key in dataset.TABLES:
-                rows = data[key]
-                for start in range(0, len(rows), config.IMPORT_BATCH):
-                    batch = rows[start:start + config.IMPORT_BATCH]
-                    session.run(blocks[key], rows=batch).consume()
+            with session.begin_transaction() as tx:
+                tx.run(blocks["clear"]).consume()
+                for key in dataset.TABLES:
+                    rows = data[key]
+                    for start in range(0, len(rows), config.IMPORT_BATCH):
+                        batch = rows[start:start + config.IMPORT_BATCH]
+                        tx.run(blocks[key], rows=batch).consume()
+                tx.commit()
     finally:
         if own:
             driver.close()

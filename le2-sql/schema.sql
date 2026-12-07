@@ -1,8 +1,7 @@
 -- schema.sql
 -- Zweck: Schema, Constraints, Indizes, Abfragefunktionen und Exportansicht der Lernpfadplanung
 -- LE2 (relationale Umsetzung). Baut das Schema bei jedem Lauf vollstaendig neu auf.
-
-BEGIN;
+-- Transaktion im Aufrufer: psql --single-transaction oder src.load.load_postgres.
 
 -- -----------------------------------------------------------------------------
 -- Schema neu anlegen
@@ -233,5 +232,3 @@ SELECT jsonb_build_object(
     'completions',   (SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.learner_id, x.course_id), '[]')
                       FROM lernpfad.completion AS x)
 ) AS payload;
-
-COMMIT;

@@ -13,7 +13,7 @@ from src.db import read_cypher_blocks
 SQL = {
     "A-001": """SELECT * FROM lernpfad.all_prerequisites(%(course)s)
                 ORDER BY course_id COLLATE "C" """,
-    # Nur fuer die Messung: gleiche Rekursion wie A-001, ohne Uebertragung der Zeilen
+    # Count-Abfrage: gleiche erreichte Kursmenge, eine Ergebniszeile, keine Sortierung
     "A-001-count": """SELECT count(*) FROM lernpfad.all_prerequisites(%(course)s)""",
     "A-002": """SELECT * FROM lernpfad.eligible_courses(%(learner)s)
                 ORDER BY course_id COLLATE "C" """,

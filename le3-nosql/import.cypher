@@ -4,7 +4,7 @@
 
 // -----------------------------------------------------------------------------
 // Bestand leeren
-// Neo4j Community hat eine Datenbank, sie wird vor jedem Import geleert.
+// src/load.py validiert zuerst die Datei. Leeren und Laden bilden dann eine Transaktion.
 // -----------------------------------------------------------------------------
 // name: clear
 MATCH (n) DETACH DELETE n;

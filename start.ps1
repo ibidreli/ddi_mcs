@@ -65,7 +65,7 @@ try {
         Invoke-Native 'docker' @('compose', 'up', '-d', '--wait', '--wait-timeout', '180')
 
         Show-Step 'PostgreSQL: Schema und Beispielbestand synthetic-v2'
-        Invoke-Psql 'lernpfad' @('-f', '/work/le2-sql/schema.sql')
+        Invoke-Psql 'lernpfad' @('--single-transaction', '-f', '/work/le2-sql/schema.sql')
         Invoke-Psql 'lernpfad' @('-f', '/work/le2-sql/seed.sql')
         $Exists = & docker compose exec -T db psql -X -U ddi -d lernpfad -tAc "SELECT 1 FROM pg_database WHERE datname = 'benchmark'"
         if ("$Exists".Trim() -ne '1') { Invoke-Psql 'lernpfad' @('-c', 'CREATE DATABASE benchmark') }

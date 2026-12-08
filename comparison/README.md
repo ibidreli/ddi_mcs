@@ -3,7 +3,7 @@
 Messung von A-001 und A-003 in PostgreSQL und Neo4j mit erzeugten Datensätzen (K1 bis K3).
 
 - **Reihen:** `depth` (Tiefe 5 bis 80 mit Zusatzkanten), `width` (Tiefe 10, 20 bis 400 Kurse pro Stufe) und `chain` (Tiefe 5 bis 80 ohne Zusatzkanten, Tiefe gleich Rekursionsschritte)
-- **Zeiten:** `ms` misst im Client inklusive Übertragung. `A-001-count` führt dieselbe Traversierung wie A-001 aus und überträgt nur die Anzahl, die Differenz zu A-001 ist damit die Übertragung
+- **Zeiten:** `ms` misst die gesamte Clientabfrage inklusive Übertragung. `A-001-count` zählt dieselben erreichbaren Kurse und gibt eine Zeile zurück. Die Abfrage unterscheidet sich auch bei Sortierung, Eigenschaften und Aggregation von A-001. Ihre Zeit ist deshalb keine reine Traversierungszeit; die Differenz zu A-001 ist keine isolierte Übertragungszeit und kann durch Messstreuung negativ sein
 - **`recursion_depth`:** tatsächliche Anzahl Rekursionsschritte von A-001 im Szenario
 
 | Datei | Inhalt |

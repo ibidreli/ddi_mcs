@@ -45,7 +45,7 @@ Auf macOS oder Linux dieselben Schritte von Hand, mit Docker und Python ab 3.10:
 
 ```bash
 docker compose up -d --wait
-docker compose exec -T db psql -X -q -U ddi -d lernpfad -v ON_ERROR_STOP=1 -f /work/le2-sql/schema.sql
+docker compose exec -T db psql -X -q -U ddi -d lernpfad -v ON_ERROR_STOP=1 --single-transaction -f /work/le2-sql/schema.sql
 docker compose exec -T db psql -X -q -U ddi -d lernpfad -v ON_ERROR_STOP=1 -f /work/le2-sql/seed.sql
 docker compose exec -T db psql -X -q -U ddi -d lernpfad -c "CREATE DATABASE benchmark"
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt

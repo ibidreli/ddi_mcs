@@ -18,7 +18,8 @@
 #
 # Wertet `comparison/results/benchmark.csv` aus, die `.\start.ps1 -Aktion Messen` erzeugt.
 # Gemessen werden A-001 und A-003 in PostgreSQL und Neo4j, jeweils inklusive Ergebnisübertragung.
-# `A-001-count` führt dieselbe Traversierung wie A-001 aus, überträgt aber nur eine Zeile.
+# `A-001-count` zählt dieselben erreichbaren Kurse und gibt eine Ergebniszeile zurück.
+# Auch diese Zeit umfasst die gesamte Clientabfrage und ist keine reine Traversierungszeit.
 # LE2, LE3.
 
 # %% [markdown]
@@ -134,24 +135,26 @@ fig.savefig(config.RESULTS_DIR / "benchmark-faktor.png", dpi=150)
 plt.show()
 
 # %% [markdown]
-# ## **5) Traversierung gegenüber Übertragung**
+# ## **5) Vollständige Ergebnisabfrage gegenüber Count-Abfrage**
 #
-# A-001 und A-001-count traversieren denselben Teilgraphen. A-001-count überträgt nur die Anzahl.
-# Die Differenz der beiden Zeiten ist die Übertragung der Ergebniszeilen.
+# A-001 und A-001-count erreichen dieselbe Kursmenge. Die Count-Abfrage liefert nur die Anzahl,
+# benötigt aber auch eine andere Ergebnisaufbereitung: Sortierung, Eigenschaften und Aggregation
+# unterscheiden sich. Die Zeitdifferenz isoliert deshalb keine Übertragungszeit. Sie kann wegen
+# Messstreuung auch negativ ausfallen, etwa bei PostgreSQL in width-d10-w20.
 
 # %%
 #-----------------------------------------------------------------------------
-# Zeit fuer Traversierung und Uebertragung pro Datenbank
+# Gesamte Clientzeiten und deren Differenz pro Datenbank
 #-----------------------------------------------------------------------------
 full = wide[wide["query"] == "A-001"].set_index(["series", "depth", "courses", "recursion_depth"])
 count = wide[wide["query"] == "A-001-count"].set_index(["series", "depth", "courses", "recursion_depth"])
-split = pd.DataFrame({
+comparison = pd.DataFrame({
     "zeilen": full["rows"],
-    "pg_traversierung": count["PostgreSQL"], "pg_uebertragung": full["PostgreSQL"] - count["PostgreSQL"],
-    "neo_traversierung": count["Neo4j"], "neo_uebertragung": full["Neo4j"] - count["Neo4j"],
+    "pg_count_ms": count["PostgreSQL"], "pg_differenz_ms": full["PostgreSQL"] - count["PostgreSQL"],
+    "neo_count_ms": count["Neo4j"], "neo_differenz_ms": full["Neo4j"] - count["Neo4j"],
 })
-split["faktor_traversierung"] = split["pg_traversierung"] / split["neo_traversierung"]
-split.reset_index().sort_values(["series", "depth", "courses"]).round(2)
+comparison["faktor_count"] = comparison["pg_count_ms"] / comparison["neo_count_ms"]
+comparison.reset_index().sort_values(["series", "depth", "courses"]).round(2)
 
 # %% [markdown]
 # ## **6) Abbildung für den Bericht**
@@ -161,10 +164,10 @@ split.reset_index().sort_values(["series", "depth", "courses"]).round(2)
 
 # %%
 #-----------------------------------------------------------------------------
-# Zwei Panels: Gesamtzeit und reine Traversierung
+# Zwei Panels: Kursliste und Count-Abfrage, jeweils gesamte Clientzeit
 #-----------------------------------------------------------------------------
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-panels = (("A-001", "A-001 inklusive Übertragung"), ("A-001-count", "A-001-count nur Traversierung"))
+panels = (("A-001", "A-001 mit Kursliste"), ("A-001-count", "A-001-count mit einer Ergebniszeile"))
 for ax, (query_id, title) in zip(axes, panels):
     for series, style, label in (("chain", "-", "Kette"), ("depth", "--", "Abkürzung")):
         part = summary[(summary["series"] == series) & (summary["query"] == query_id)]

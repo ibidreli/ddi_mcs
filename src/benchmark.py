@@ -6,8 +6,8 @@ Ablauf pro Szenario
 1. Datensatz erzeugen (fester Seed) und in beide Datenbanken laden
 2. K1: Ergebnisse beider Datenbanken vergleichen, bei Abweichung Abbruch
 3. Aufwaermlaeufe, danach gewertete Laeufe abwechselnd je Datenbank
-4. Zeit inklusive Ergebnisuebertragung zum Client messen. A-001-count fuehrt
-   dieselbe Traversierung wie A-001 aus und uebertraegt nur eine Zeile
+4. Zeit inklusive Ergebnisuebertragung zum Client messen. A-001-count zaehlt
+   dieselben Kurse mit einer Ergebniszeile; es misst keine reine Traversierungszeit.
 Am Ende wird der Beispielbestand wieder in Neo4j geladen.
 """
 import csv

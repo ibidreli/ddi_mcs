@@ -15,8 +15,8 @@ RETURN p.id AS course_id, p.title AS title, p.hours AS hours
 ORDER BY course_id;
 
 // -----------------------------------------------------------------------------
-// A-001-count: gleiche Traversierung wie A-001, liefert nur die Anzahl
-// Nur fuer die Messung: trennt die Traversierung von der Uebertragung der Zeilen.
+// A-001-count: gleiche erreichte Kursmenge, liefert nur die Anzahl
+// Andere Ergebnisaufbereitung als A-001; isoliert weder Traversierung noch Uebertragung.
 // -----------------------------------------------------------------------------
 // name: A-001-count
 MATCH (:Course {id: $course})-[:REQUIRES*1..]->(p:Course)

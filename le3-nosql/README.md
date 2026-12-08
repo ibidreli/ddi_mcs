@@ -10,3 +10,5 @@ Graphumsetzung derselben Problemstellung mit denselben Daten wie PostgreSQL.
 | `model/` | Property-Graph-Modell als `.dot`, `.png`, `.svg` |
 
 Gleiche Ergebnisse wie PostgreSQL prüft `tests/test_equivalence.py` (K1). Neo4j Browser unter <http://localhost:7474>, Cypher-Konsole mit `.\start.ps1 -Aktion Cypher`.
+
+`src/load.py` validiert Schlüssel, Werte, Verweise, passende Durchführungen und azyklische Voraussetzungen vor dem Import. So werden unbekannte Verweise abgewiesen, statt durch `MATCH` stillschweigend zu entfallen. Leeren und sämtliche Importblöcke laufen in einer Datentransaktion. Bei einem Fehler wird der vorherige Datenbestand wiederhergestellt. Die Eindeutigkeitsregeln werden davor separat angelegt und bleiben bestehen.

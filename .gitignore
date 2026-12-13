@@ -4,3 +4,4 @@ __pycache__/
 *.ipynb
 .ipynb_checkpoints/
 comparison/results/benchmark-quick.csv
+~$*
